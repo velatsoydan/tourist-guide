@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tourist-guide
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DAILY_MODEL_CALLS
+        value: 200

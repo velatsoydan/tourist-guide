@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "type": "node-terminal", "request": "launch", "name": "Run Tourist Guide", "command": "npm run dev", "cwd": "${workspaceFolder}" },
+    { "type": "node-terminal", "request": "launch", "name": "Run the finished version (offline works)", "command": "npm run build && npm start", "cwd": "${workspaceFolder}" },
+    { "type": "node-terminal", "request": "launch", "name": "Run tests", "command": "npm test", "cwd": "${workspaceFolder}" }
+  ]
+}
