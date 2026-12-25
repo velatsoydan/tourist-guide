@@ -22,15 +22,18 @@ import {
   Replace,
   Snowflake,
   Sun,
+  Users,
   Volume2,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CURRENCIES,
   CURRENCY_RATES,
   type Currency,
   type DayPlan,
+  type HostMatch,
   type Interest,
   type PlacesSource,
   type Stop,
@@ -44,7 +47,10 @@ import { get, post } from '../lib/api.ts';
 import { download, toCalendar } from '../lib/calendar.ts';
 import { cityTitle, clock, DAY_COLORS, listText, money, niceDate } from '../lib/format.ts';
 import { canSpeak, speak } from '../lib/speech.ts';
+import { loadHostActions, saveHostActions, type HostActions } from '../lib/storage.ts';
+import { pilotGuideCity } from '../pages/Locals.tsx';
 import { useApp } from '../state.tsx';
+import { GuideCard, GUIDE_TINTS } from './GuideCard.tsx';
 import { PackingChecklist } from './PackingChecklist.tsx';
 import { PlacePhoto } from './PlacePhoto.tsx';
 import { Button, Notice } from './ui.tsx';
@@ -82,9 +88,14 @@ export function ItineraryView({ active, hovered, onSelect, onHover, onInspect }:
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [replacing, setReplacing] = useState<{ id: string; options: Option[] } | null>(null);
-  const [tab, setTab] = useState<'itinerary' | 'checklist'>('itinerary');
+  const [tab, setTab] = useState<'itinerary' | 'checklist' | 'guides'>('itinerary');
   const [displayCurrency, setDisplayCurrency] = useState<Currency>(trip?.request.currency ?? 'EUR');
   const [weather, setWeather] = useState<WeatherDay[]>([]);
+  const [guides, setGuides] = useState<HostMatch[] | null>(null);
+  const [guidesSaved, setGuidesSaved] = useState(false);
+  const [guidesError, setGuidesError] = useState('');
+  const [hostActions, setHostActions] = useState<HostActions>(loadHostActions);
+  const [askingGuide, setAskingGuide] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [translating, setTranslating] = useState(false);
   const [translated, setTranslated] = useState<{ lang: string; source: TranslateResponse['source']; map: Record<string, string> } | null>(null);
@@ -149,6 +160,35 @@ export function ItineraryView({ active, hovered, onSelect, onHover, onInspect }:
       .catch(() => { if (mounted) setWeather([]); });
     return () => { mounted = false; };
   }, [firstCoord?.lat, firstCoord?.lng, trip?.id]);
+
+  const tripGuideCity = trip ? pilotGuideCity(trip.request.city) : null;
+  const guidesPath = trip && tripGuideCity && trip.request.interests.length > 0
+    ? `/hosts?${new URLSearchParams({
+      city: tripGuideCity,
+      startDate: trip.request.startDate,
+      days: String(trip.days.length),
+      interests: trip.request.interests.join(','),
+      languages: 'English',
+    })}`
+    : null;
+
+  useEffect(() => {
+    if (tab === 'guides') setHostActions(loadHostActions());
+  }, [tab]);
+
+  useEffect(() => {
+    let mounted = true;
+    if (!guidesPath) { setGuides([]); setGuidesSaved(false); setGuidesError(''); return; }
+    get<HostMatch[]>(guidesPath)
+      .then((r) => { if (mounted) { setGuides(r.data); setGuidesSaved(r.saved); setGuidesError(''); } })
+      .catch((e: Error) => { if (mounted) { setGuides(null); setGuidesError(e.message); } });
+    return () => { mounted = false; };
+  }, [guidesPath, offline]);
+
+  const updateHostActions = (next: HostActions) => {
+    setHostActions(next);
+    saveHostActions(next);
+  };
 
   if (!trip) return null;
 
@@ -313,7 +353,7 @@ export function ItineraryView({ active, hovered, onSelect, onHover, onInspect }:
         </div>
       </div>
 
-      <div className="no-print flex gap-2 border-b border-slate-200 pb-2">
+      <div className="no-print flex flex-wrap gap-2 border-b border-slate-200 pb-2">
         <button
           type="button"
           onClick={() => setTab('itinerary')}
@@ -329,12 +369,60 @@ export function ItineraryView({ active, hovered, onSelect, onHover, onInspect }:
           <ClipboardCheck size={16} />
           {t.planner.checklistTab}
         </button>
+        <button
+          type="button"
+          onClick={() => setTab('guides')}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${tab === 'guides' ? 'bg-cobalt text-white' : 'bg-white text-soft hover:text-ink'}`}
+        >
+          <Users size={16} />
+          {t.nav.guides}
+        </button>
       </div>
 
       <div aria-live="polite">{problem && <Notice tone="bad">{problem}</Notice>}</div>
 
       {tab === 'checklist' ? (
         <PackingChecklist trip={trip} weather={weather} />
+      ) : tab === 'guides' ? (
+        <section aria-label="Local Guides" className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <Notice>These people are invented for the prototype. Requests stay on your device and nobody receives them.</Notice>
+          {!tripGuideCity ? (
+            <p className="mt-4 text-sm text-soft">Sample guides are available only for Istanbul and Izmir.</p>
+          ) : (
+            <>
+              {guidesSaved && <p className="mt-3 text-sm text-soft">This is the list saved on your device.</p>}
+              {guidesError && <div className="mt-4"><Notice tone="bad">{guidesError}</Notice></div>}
+              {(() => {
+                const topHosts = (guides ?? []).filter((m) => m.host.kind === 'host' && !hostActions.blocked.includes(m.host.id)).slice(0, 3);
+                if (guides && topHosts.length === 0) {
+                  return <p className="mt-4 text-sm text-soft">No matching local hosts are free on these dates.</p>;
+                }
+                return (
+                  <ul className="mt-2">
+                    {topHosts.map((m, idx) => (
+                      <GuideCard
+                        key={m.host.id}
+                        match={m}
+                        tint={GUIDE_TINTS[idx % GUIDE_TINTS.length]!}
+                        request={hostActions.requests[m.host.id]}
+                        open={askingGuide === m.host.id}
+                        onOpen={() => setAskingGuide(askingGuide === m.host.id ? null : m.host.id)}
+                        onSend={(text) => { updateHostActions({ ...hostActions, requests: { ...hostActions.requests, [m.host.id]: text } }); setAskingGuide(null); }}
+                        onCancel={() => { const { [m.host.id]: _, ...rest } = hostActions.requests; updateHostActions({ ...hostActions, requests: rest }); }}
+                        onHide={() => updateHostActions({ ...hostActions, blocked: [...hostActions.blocked, m.host.id] })}
+                      />
+                    ))}
+                  </ul>
+                );
+              })()}
+            </>
+          )}
+          <div className="mt-4 pt-2">
+            <Link to="/locals" className="inline-flex min-h-10 items-center font-semibold text-cobalt underline underline-offset-4 hover:text-cobalt-deep">
+              See all guides
+            </Link>
+          </div>
+        </section>
       ) : (
         <div className="space-y-6">
           {trip.days.map((d, n) => {

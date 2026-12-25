@@ -44,6 +44,7 @@ export default function App() {
   const links = [
     ['/', t.nav.dashboard],
     ['/planner', t.nav.planner],
+    ['/locals', t.nav.guides],
     ['/saved', t.nav.saved],
     ['/lab', t.nav.lab],
   ] as const;

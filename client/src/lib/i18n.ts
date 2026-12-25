@@ -19,6 +19,7 @@ const EN = {
   nav: {
     dashboard: 'Home',
     planner: 'Planner',
+    guides: 'Local Guides',
     saved: 'Saved Trips',
     lab: 'Prompt Lab',
     inspector: 'Inspector',
@@ -209,6 +210,7 @@ const TR: Translations = {
   nav: {
     dashboard: 'Ana Sayfa',
     planner: 'Planlayıcı',
+    guides: 'Yerel Rehberler',
     saved: 'Kayıtlı Rotalar',
     lab: 'Prompt Lab',
     inspector: 'Denetçi',
@@ -395,7 +397,7 @@ const DE: Translations = {
     heroSubtitle: 'Erstellen Sie geprüfte Tagesrouten weltweit — mit echten Orten, Live-Wetter und verlässlichen Budgets.',
     createMyPlan: 'Meinen Plan erstellen',
   },
-  nav: { ...EN.nav, dashboard: 'Start', planner: 'Planer', saved: 'Gespeichert', lab: 'Prompt-Labor', inspector: 'Inspektor', signIn: 'Anmelden / Registrieren', preferences: 'Einstellungen', signOut: 'Abmelden' },
+  nav: { ...EN.nav, dashboard: 'Start', planner: 'Planer', guides: 'Lokale Guides', saved: 'Gespeichert', lab: 'Prompt-Labor', inspector: 'Inspektor', signIn: 'Anmelden / Registrieren', preferences: 'Einstellungen', signOut: 'Abmelden' },
   dashboard: { ...EN.dashboard, title: 'Persönliches Reise-Dashboard', searchCity: 'Reiseziel', searchDays: 'Tage', searchBudget: 'Budget', createPlan: 'Meinen Plan erstellen', kpiTrips: 'Gespeicherte Reisen', kpiCities: 'Entdeckte Städte', kpiBudget: 'Geplantes Budget', kpiAgents: 'KI-Agentenläufe', recentTitle: 'Letzte Reisen', continuePlanning: 'Weiter planen', exploreTitle: 'Beliebte globale Reiseziele', planCity: 'Reise planen', daysUnit: 'Tage', dayUnit: 'Tag', stopsUnit: 'Stationen' },
   howItWorks: {
     eyebrow: 'So funktioniert es',
@@ -429,7 +431,7 @@ const FR: Translations = {
     heroSubtitle: 'Créez des itinéraires vérifiés partout dans le monde — lieux réels, météo en direct et budgets maîtrisés.',
     createMyPlan: 'Créer mon itinéraire',
   },
-  nav: { ...EN.nav, dashboard: 'Accueil', planner: 'Planificateur', saved: 'Mes voyages', lab: 'Labo Prompt', inspector: 'Inspecteur', signIn: 'Connexion / Inscription', preferences: 'Préférences', signOut: 'Déconnexion' },
+  nav: { ...EN.nav, dashboard: 'Accueil', planner: 'Planificateur', guides: 'Guides locaux', saved: 'Mes voyages', lab: 'Labo Prompt', inspector: 'Inspecteur', signIn: 'Connexion / Inscription', preferences: 'Préférences', signOut: 'Déconnexion' },
   dashboard: { ...EN.dashboard, title: 'Tableau de bord voyage', searchCity: 'Destination', searchDays: 'Jours', searchBudget: 'Budget', createPlan: 'Créer mon itinéraire', kpiTrips: 'Voyages enregistrés', kpiCities: 'Villes explorées', kpiBudget: 'Budget planifié', kpiAgents: 'Exécutions IA', recentTitle: 'Voyages récents', continuePlanning: 'Continuer', exploreTitle: 'Destinations populaires', planCity: 'Planifier', daysUnit: 'jours', dayUnit: 'jour', stopsUnit: 'étapes' },
   howItWorks: {
     eyebrow: 'Comment ça marche',
@@ -463,7 +465,7 @@ const ES: Translations = {
     heroSubtitle: 'Crea itinerarios verificados en cualquier ciudad del mundo — lugares reales, clima en vivo y presupuestos precisos.',
     createMyPlan: 'Crear mi plan',
   },
-  nav: { ...EN.nav, dashboard: 'Inicio', planner: 'Planificador', saved: 'Viajes guardados', lab: 'Lab de Prompts', inspector: 'Inspector', signIn: 'Iniciar sesión / Registro', preferences: 'Preferencias', signOut: 'Cerrar sesión' },
+  nav: { ...EN.nav, dashboard: 'Inicio', planner: 'Planificador', guides: 'Guías locales', saved: 'Viajes guardados', lab: 'Lab de Prompts', inspector: 'Inspector', signIn: 'Iniciar sesión / Registro', preferences: 'Preferencias', signOut: 'Cerrar sesión' },
   dashboard: { ...EN.dashboard, title: 'Panel personal de viajes', searchCity: 'Destino', searchDays: 'Días', searchBudget: 'Presupuesto', createPlan: 'Crear mi plan', kpiTrips: 'Viajes guardados', kpiCities: 'Ciudades exploradas', kpiBudget: 'Presupuesto total', kpiAgents: 'Ejecuciones IA', recentTitle: 'Viajes recientes', continuePlanning: 'Seguir planificando', exploreTitle: 'Destinos globales populares', planCity: 'Planificar', daysUnit: 'días', dayUnit: 'día', stopsUnit: 'paradas' },
   howItWorks: {
     eyebrow: 'Cómo funciona',
@@ -497,7 +499,7 @@ const AR: Translations = {
     heroSubtitle: 'أنشئ مسارات يومية موثقة لأي وجهة في العالم — بأماكن حقيقية وطقس مباشر وميزانيات دقيقة.',
     createMyPlan: 'أنشئ خطتي',
   },
-  nav: { ...EN.nav, dashboard: 'الرئيسية', planner: 'المخطط', saved: 'الرحلات المحفوظة', lab: 'مختبر الأوامر', inspector: 'المفتش', signIn: 'تسجيل الدخول', preferences: 'التفضيلات', signOut: 'تسجيل الخروج' },
+  nav: { ...EN.nav, dashboard: 'الرئيسية', planner: 'المخطط', guides: 'المرشدون المحليون', saved: 'الرحلات المحفوظة', lab: 'مختبر الأوامر', inspector: 'المفتش', signIn: 'تسجيل الدخول', preferences: 'التفضيلات', signOut: 'تسجيل الخروج' },
   dashboard: { ...EN.dashboard, title: 'لوحة السفر الشخصية', searchCity: 'الوجهة', searchDays: 'الأيام', searchBudget: 'الميزانية', createPlan: 'أنشئ خطتي', kpiTrips: 'الرحلات المحفوظة', kpiCities: 'المدن المستكشفة', kpiBudget: 'الميزانية المخططة', kpiAgents: 'تشغيل الوكلاء', recentTitle: 'رحلاتي الأخيرة', continuePlanning: 'متابعة التخطيط', exploreTitle: 'وجهات عالمية شائعة', planCity: 'خطط للرحلة', daysUnit: 'أيام', dayUnit: 'يوم', stopsUnit: 'محطات' },
   howItWorks: {
     eyebrow: 'كيف يعمل',
